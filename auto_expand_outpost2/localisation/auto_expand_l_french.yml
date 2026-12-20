@@ -1,0 +1,3 @@
+﻿l_french:
+ edict_auto_expand_outpost_edict:0 "Vaisseau de construction de base stellaire invisible"
+ edict_auto_expand_outpost_edict_desc:0 "Fait fonctionner un vaisseau de construction invisible qui bâtit automatiquement une base stellaire dans un système adjacent reconnu et non revendiqué en environ 6 mois si les ressources sont suffisantes. Les coûts en influence et en alliages correspondent aux coûts normaux et sont payés à l'achèvement ; la construction est annulée en cas de ressources insuffisantes."

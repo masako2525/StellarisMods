@@ -1,0 +1,3 @@
+﻿l_spanish:
+ edict_auto_expand_outpost_edict:0 "Nave de construcción de base estelar invisible"
+ edict_auto_expand_outpost_edict_desc:0 "Opera una nave de construcción invisible que construye automáticamente una base estelar en un sistema adyacente sondeado y sin dueño en unos 6 meses cuando hay recursos suficientes. Los costes de influencia y aleaciones equivalen a los costes normales y se pagan al completarse; si faltan recursos, la construcción se cancela."

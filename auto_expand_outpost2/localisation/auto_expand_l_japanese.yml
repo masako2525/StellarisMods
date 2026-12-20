@@ -1,0 +1,3 @@
+﻿l_japanese:
+ edict_auto_expand_outpost_edict:0 "見えない星系基地建築船"
+ edict_auto_expand_outpost_edict_desc:0 "見えない建築船を1隻稼働させ、資源が十分なときに未所有の調査済み隣接星系へ約半年かけて星系基地を自動建造します。影響力・合金は完成時に通常コストと同額を後払い消費し、不足時は中止されます。"

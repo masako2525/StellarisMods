@@ -1,0 +1,23 @@
+bsu_open_menu = {
+    length = 1
+    icon = "GFX_edict_type_time"
+
+    resources = {
+        category = edicts
+        cost = { }
+    }
+
+    potential = {
+        is_ai = no
+    }
+
+    effect = {
+        hidden_effect = {
+            country_event = { id = bsu.10 }
+        }
+    }
+
+    ai_weight = {
+        weight = 0
+    }
+}

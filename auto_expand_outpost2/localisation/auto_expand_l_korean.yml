@@ -1,0 +1,3 @@
+﻿l_korean:
+ edict_auto_expand_outpost_edict:0 "보이지 않는 항성기지 건설선"
+ edict_auto_expand_outpost_edict_desc:0 "보이지 않는 건설선 1척을 가동하여 자원이 충분할 때 약 6개월에 걸쳐 인접한 조사 완료 무주 성계에 항성기지를 자동 건설합니다. 영향력과 합금은 일반 건설 비용과 동일하게 완공 시 후불로 소모되며, 자원이 부족하면 취소됩니다."

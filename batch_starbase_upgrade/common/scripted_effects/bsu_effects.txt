@@ -1,0 +1,271 @@
+# 現在の星系基地上限・着工数・費用・予想工期を計算（country スコープ）
+bsu_refresh_stats = {
+    export_trigger_value_to_variable = {
+        trigger = max_starbase_capacity
+        variable = bsu_cap
+    }
+
+    # 現在の使用数（前哨地以外の星系基地を直接カウント）
+    set_variable = { which = bsu_used value = 0 }
+    every_owned_starbase = {
+        limit = {
+            OR = {
+                has_starbase_size = starbase_starport
+                has_starbase_size = starbase_starhold
+                has_starbase_size = starbase_starfortress
+                has_starbase_size = starbase_citadel
+            }
+        }
+        root = { change_variable = { which = bsu_used value = 1 } }
+    }
+
+    set_variable = { which = bsu_in_prog value = 0 }
+    set_variable = { which = bsu_eligible value = 0 }
+
+    every_system_within_border = {
+        if = {
+            limit = { has_star_flag = bsu_upgrading }
+            if = {
+                limit = {
+                    exists = starbase
+                    starbase = { has_starbase_size = starbase_outpost }
+                }
+                root = { change_variable = { which = bsu_in_prog value = 1 } }
+            }
+            else = {
+                remove_star_flag = bsu_upgrading
+                clear_variable = bsu_prog
+            }
+        }
+        else_if = {
+            limit = { bsu_is_valid_outpost_system = yes }
+            root = { change_variable = { which = bsu_eligible value = 1 } }
+        }
+    }
+
+    # 空き枠 = 上限 - 使用数 - このMODで着工中
+    set_variable = { which = bsu_free value = bsu_cap }
+    subtract_variable = { which = bsu_free value = bsu_used }
+    subtract_variable = { which = bsu_free value = bsu_in_prog }
+    if = {
+        limit = { check_variable = { which = bsu_free value < 0 } }
+        set_variable = { which = bsu_free value = 0 }
+    }
+
+    # 今回着工する数 = min(空き枠, 対象前哨基地数)
+    set_variable = { which = bsu_count value = bsu_free }
+    if = {
+        limit = { check_variable = { which = bsu_count value > bsu_eligible } }
+        set_variable = { which = bsu_count value = bsu_eligible }
+    }
+
+    # 費用補正の取得（アップグレード割引 ＋ 外交姿勢「拡張主義」等の星系基地割引）
+    export_modifier_to_variable = {
+        modifier = starbase_upgrade_cost_mult
+        variable = bsu_c1
+    }
+    export_modifier_to_variable = {
+        modifier = starbase_outpost_cost_mult
+        variable = bsu_c2
+    }
+    set_variable = { which = bsu_cost_mult value = 1 }
+    change_variable = { which = bsu_cost_mult value = bsu_c1 }
+    change_variable = { which = bsu_cost_mult value = bsu_c2 }
+    if = {
+        limit = { check_variable = { which = bsu_cost_mult value < 0.1 } }
+        set_variable = { which = bsu_cost_mult value = 0.1 }
+    }
+
+    # 生物艦かどうかで基本費用を分岐（通常：合金250 / 生物：合金125＋食料437.5）
+    if = {
+        limit = { country_uses_bio_ships = yes }
+        set_variable = { which = bsu_unit_cost value = 125 }
+        multiply_variable = { which = bsu_unit_cost value = bsu_cost_mult }
+        round_variable = bsu_unit_cost
+        if = {
+            limit = { check_variable = { which = bsu_unit_cost value < 13 } }
+            set_variable = { which = bsu_unit_cost value = 13 }
+        }
+
+        set_variable = { which = bsu_unit_food value = 437.5 }
+        multiply_variable = { which = bsu_unit_food value = bsu_cost_mult }
+        round_variable = bsu_unit_food
+        if = {
+            limit = { check_variable = { which = bsu_unit_food value < 44 } }
+            set_variable = { which = bsu_unit_food value = 44 }
+        }
+    }
+    else = {
+        set_variable = { which = bsu_unit_cost value = 250 }
+        multiply_variable = { which = bsu_unit_cost value = bsu_cost_mult }
+        round_variable = bsu_unit_cost
+        if = {
+            limit = { check_variable = { which = bsu_unit_cost value < 25 } }
+            set_variable = { which = bsu_unit_cost value = 25 }
+        }
+
+        set_variable = { which = bsu_unit_food value = 0 }
+    }
+
+    set_variable = { which = bsu_total_cost value = bsu_unit_cost }
+    multiply_variable = { which = bsu_total_cost value = bsu_count }
+
+    set_variable = { which = bsu_total_food value = bsu_unit_food }
+    multiply_variable = { which = bsu_total_food value = bsu_count }
+
+    # 工期補正の取得（country スコープから直接取得・基本360日）
+    export_modifier_to_variable = {
+        modifier = starbase_upgrade_speed_mult
+        variable = bsu_s1
+    }
+    export_modifier_to_variable = {
+        modifier = starbase_upgrade_time_mult
+        variable = bsu_t1
+    }
+    set_variable = { which = bsu_speed_mult value = 1 }
+    change_variable = { which = bsu_speed_mult value = bsu_s1 }
+    if = {
+        limit = { check_variable = { which = bsu_speed_mult value < 0.1 } }
+        set_variable = { which = bsu_speed_mult value = 0.1 }
+    }
+
+    set_variable = { which = bsu_time_mult value = 1 }
+    change_variable = { which = bsu_time_mult value = bsu_t1 }
+    if = {
+        limit = { check_variable = { which = bsu_time_mult value < 0.1 } }
+        set_variable = { which = bsu_time_mult value = 0.1 }
+    }
+
+    set_variable = { which = bsu_est_days value = 360 }
+    multiply_variable = { which = bsu_est_days value = bsu_time_mult }
+    divide_variable = { which = bsu_est_days value = bsu_speed_mult }
+    round_variable = bsu_est_days
+    if = {
+        limit = { check_variable = { which = bsu_est_days value < 1 } }
+        set_variable = { which = bsu_est_days value = 1 }
+    }
+}
+
+# 個別星系に着工フラグを付与（solar_system スコープ）
+bsu_mark_system_upgrading = {
+    set_star_flag = bsu_upgrading
+    set_variable = { which = bsu_prog value = 0 }
+    root = {
+        subtract_variable = { which = bsu_remain value = 1 }
+    }
+}
+
+# 一括支払い＆優先順位どおりに着工開始（country スコープ）
+bsu_execute_batch = {
+    if = {
+        limit = { check_variable = { which = bsu_total_cost value > 0 } }
+        add_resource = {
+            alloys = -1
+            mult = bsu_total_cost
+        }
+    }
+    if = {
+        limit = { check_variable = { which = bsu_total_food value > 0 } }
+        add_resource = {
+            food = -1
+            mult = bsu_total_food
+        }
+    }
+    set_variable = { which = bsu_remain value = bsu_count }
+
+    while = {
+        limit = { check_variable = { which = bsu_remain value > 0 } }
+
+        if = {
+            limit = {
+                any_system_within_border = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_enclave_system = yes
+                }
+            }
+            random_system_within_border = {
+                limit = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_enclave_system = yes
+                }
+                bsu_mark_system_upgrading = yes
+            }
+        }
+        else_if = {
+            limit = {
+                any_system_within_border = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_black_hole_system = yes
+                }
+            }
+            random_system_within_border = {
+                limit = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_black_hole_system = yes
+                }
+                bsu_mark_system_upgrading = yes
+            }
+        }
+        else_if = {
+            limit = {
+                any_system_within_border = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_nebula_system = yes
+                }
+            }
+            random_system_within_border = {
+                limit = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_nebula_system = yes
+                }
+                bsu_mark_system_upgrading = yes
+            }
+        }
+        else_if = {
+            limit = {
+                any_system_within_border = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_colony_system = yes
+                }
+            }
+            random_system_within_border = {
+                limit = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_colony_system = yes
+                }
+                bsu_mark_system_upgrading = yes
+            }
+        }
+        else_if = {
+            limit = {
+                any_system_within_border = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_interior_system = yes
+                }
+            }
+            random_system_within_border = {
+                limit = {
+                    bsu_is_valid_outpost_system = yes
+                    bsu_is_interior_system = yes
+                }
+                bsu_mark_system_upgrading = yes
+            }
+        }
+        else_if = {
+            limit = {
+                any_system_within_border = {
+                    bsu_is_valid_outpost_system = yes
+                }
+            }
+            random_system_within_border = {
+                limit = {
+                    bsu_is_valid_outpost_system = yes
+                }
+                bsu_mark_system_upgrading = yes
+            }
+        }
+        else = {
+            set_variable = { which = bsu_remain value = 0 }
+        }
+    }
+}

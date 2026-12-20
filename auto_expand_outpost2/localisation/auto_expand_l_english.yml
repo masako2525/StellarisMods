@@ -1,0 +1,3 @@
+﻿l_english:
+ edict_auto_expand_outpost_edict:0 "Invisible Starbase Construction Ship"
+ edict_auto_expand_outpost_edict_desc:0 "Operates an invisible construction ship that automatically builds a Starbase in an unowned, surveyed adjacent system over roughly 6 months when resources are sufficient. Influence and Alloy costs match normal construction costs and are paid upon completion; construction is canceled if resources are insufficient."

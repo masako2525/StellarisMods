@@ -1,0 +1,3 @@
+﻿l_german:
+ edict_auto_expand_outpost_edict:0 "Unsichtbares Sternenbasis-Konstruktionsschiff"
+ edict_auto_expand_outpost_edict_desc:0 "Betreibt ein unsichtbares Konstruktionsschiff, das bei ausreichenden Ressourcen innerhalb von etwa 6 Monaten automatisch eine Sternenbasis in einem angrenzenden, erkundeten und unbeanspruchten System errichtet. Einfluss- und Legierungskosten entsprechen den normalen Baukosten und werden bei Fertigstellung gezahlt; bei unzureichenden Ressourcen wird der Bau abgebrochen."

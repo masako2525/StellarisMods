@@ -1,0 +1,159 @@
+namespace = bsu
+
+# 毎月1日：着工中の前哨基地を進捗更新・完成時に星系港へアップグレード
+country_event = {
+    id = bsu.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        is_ai = no
+        any_system_within_border = {
+            has_star_flag = bsu_upgrading
+        }
+    }
+
+    immediate = {
+        export_modifier_to_variable = {
+            modifier = starbase_upgrade_speed_mult
+            variable = bsu_s1
+        }
+        export_modifier_to_variable = {
+            modifier = starbase_upgrade_time_mult
+            variable = bsu_t1
+        }
+        set_variable = { which = bsu_speed_mult value = 1 }
+        change_variable = { which = bsu_speed_mult value = bsu_s1 }
+        if = {
+            limit = { check_variable = { which = bsu_speed_mult value < 0.1 } }
+            set_variable = { which = bsu_speed_mult value = 0.1 }
+        }
+
+        set_variable = { which = bsu_time_mult value = 1 }
+        change_variable = { which = bsu_time_mult value = bsu_t1 }
+        if = {
+            limit = { check_variable = { which = bsu_time_mult value < 0.1 } }
+            set_variable = { which = bsu_time_mult value = 0.1 }
+        }
+
+        set_variable = { which = bsu_monthly_gain value = 30 }
+        multiply_variable = { which = bsu_monthly_gain value = bsu_speed_mult }
+        divide_variable = { which = bsu_monthly_gain value = bsu_time_mult }
+
+        every_system_within_border = {
+            limit = { has_star_flag = bsu_upgrading }
+
+            if = {
+                limit = {
+                    OR = {
+                        NOT = { exists = starbase }
+                        starbase = { NOT = { has_starbase_size = starbase_outpost } }
+                    }
+                }
+                remove_star_flag = bsu_upgrading
+                clear_variable = bsu_prog
+            }
+            else_if = {
+                limit = {
+                    starbase = {
+                        exists = controller
+                        controller = { is_same_value = root }
+                    }
+                }
+                change_variable = { which = bsu_prog value = root.bsu_monthly_gain }
+                if = {
+                    limit = { check_variable = { which = bsu_prog value >= 360 } }
+                    remove_star_flag = bsu_upgrading
+                    clear_variable = bsu_prog
+                    starbase = {
+                        set_starbase_size = starbase_starport
+                    }
+                }
+            }
+        }
+    }
+}
+
+# 一括着工メニュー画面
+country_event = {
+    id = bsu.10
+    title = bsu.10.title
+    desc = {
+        trigger = { country_uses_bio_ships = no }
+        text = bsu.10.desc
+    }
+    desc = {
+        trigger = { country_uses_bio_ships = yes }
+        text = bsu.10.desc_bio
+    }
+    picture = GFX_evt_space_station
+    is_triggered_only = yes
+
+    immediate = {
+        bsu_refresh_stats = yes
+    }
+
+    # 通常艦帝国用
+    option = {
+        name = bsu.10.exec
+        custom_tooltip = bsu.10.exec_tt
+        trigger = {
+            country_uses_bio_ships = no
+        }
+        allow = {
+            custom_tooltip = {
+                fail_text = bsu_no_target
+                check_variable = { which = bsu_count value >= 1 }
+            }
+            custom_tooltip = {
+                fail_text = bsu_not_enough_alloys
+                resource_stockpile_compare = {
+                    resource = alloys
+                    value >= 1
+                    mult = bsu_total_cost
+                }
+            }
+        }
+        hidden_effect = {
+            bsu_execute_batch = yes
+        }
+    }
+
+    # 生物艦帝国用
+    option = {
+        name = bsu.10.exec_bio
+        custom_tooltip = bsu.10.exec_bio_tt
+        trigger = {
+            country_uses_bio_ships = yes
+        }
+        allow = {
+            custom_tooltip = {
+                fail_text = bsu_no_target
+                check_variable = { which = bsu_count value >= 1 }
+            }
+            custom_tooltip = {
+                fail_text = bsu_not_enough_alloys
+                resource_stockpile_compare = {
+                    resource = alloys
+                    value >= 1
+                    mult = bsu_total_cost
+                }
+            }
+            custom_tooltip = {
+                fail_text = bsu_not_enough_food
+                resource_stockpile_compare = {
+                    resource = food
+                    value >= 1
+                    mult = bsu_total_food
+                }
+            }
+        }
+        hidden_effect = {
+            bsu_execute_batch = yes
+        }
+    }
+
+    option = {
+        name = bsu.10.close
+    }
+}

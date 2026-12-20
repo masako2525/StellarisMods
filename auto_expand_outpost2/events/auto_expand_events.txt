@@ -1,0 +1,231 @@
+namespace = auto_expand
+
+# 1. 毎月チェック：作業中でなく、資源と対象星系があれば着工（コストはまだ消費しない）
+country_event = {
+    id = auto_expand.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    trigger = {
+        is_ai = no
+        has_edict = auto_expand_outpost_edict
+        NOT = { has_country_flag = auto_expand_working }
+    }
+
+    immediate = {
+        # --- 影響力コスト算出（基礎75 × (1 + 補正)） ---
+        export_modifier_to_variable = {
+            modifier = country_starbase_influence_cost_mult
+            variable = temp_inf_mult
+        }
+        change_variable = { which = temp_inf_mult value = 1 }
+        if = {
+            limit = { check_variable = { which = temp_inf_mult value < 0.1 } }
+            set_variable = { which = temp_inf_mult value = 0.1 }
+        }
+        set_variable = { which = temp_inf_cost value = 75 }
+        multiply_variable = { which = temp_inf_cost value = temp_inf_mult }
+        round_variable = temp_inf_cost
+
+        # --- 合金コスト算出（基礎100 × (1 + 補正)） ---
+        export_modifier_to_variable = {
+            modifier = starbase_outpost_cost_mult
+            variable = temp_alloy_mult_1
+        }
+        export_modifier_to_variable = {
+            modifier = starbases_cost_mult
+            variable = temp_alloy_mult_2
+        }
+        set_variable = { which = temp_alloy_mult value = 1 }
+        change_variable = { which = temp_alloy_mult value = temp_alloy_mult_1 }
+        change_variable = { which = temp_alloy_mult value = temp_alloy_mult_2 }
+        if = {
+            limit = { check_variable = { which = temp_alloy_mult value < 0.1 } }
+            set_variable = { which = temp_alloy_mult value = 0.1 }
+        }
+        set_variable = { which = temp_alloy_cost value = 100 }
+        multiply_variable = { which = temp_alloy_cost value = temp_alloy_mult }
+        round_variable = temp_alloy_cost
+
+        # --- 現在の資源在庫を取得 ---
+        export_resource_stockpile_to_variable = {
+            resource = influence
+            variable = temp_inf_stock
+        }
+        export_resource_stockpile_to_variable = {
+            resource = alloys
+            variable = temp_alloy_stock
+        }
+
+        # --- 資源が足りていれば対象星系を1つ確保して179日後に完成予約 ---
+        if = {
+            limit = {
+                check_variable = { which = temp_inf_stock value >= temp_inf_cost }
+                check_variable = { which = temp_alloy_stock value >= temp_alloy_cost }
+            }
+
+            random_system = {
+                limit = {
+                    NOT = { exists = space_owner }
+                    is_surveyed = { who = root status = yes }
+                    any_neighbor_system = {
+                        exists = space_owner
+                        space_owner = { is_same_value = root }
+                    }
+                    NOT = {
+                        any_fleet_in_system = {
+                            exists = owner
+                            owner = { is_hostile = root }
+                        }
+                    }
+                    NOT = {
+                        any_neighbor_system = {
+                            exists = space_owner
+                            space_owner = {
+                                is_country_type = fallen_empire
+                                has_ethic = ethic_fanatic_xenophobe
+                            }
+                        }
+                    }
+                }
+
+                save_event_target_as = auto_expand_target_system
+                root = {
+                    set_timed_country_flag = {
+                        flag = auto_expand_working
+                        days = 182
+                    }
+                    country_event = {
+                        id = auto_expand.2
+                        days = 179
+                    }
+                }
+            }
+        }
+
+        # 一時変数の後片付け
+        clear_variable = temp_inf_mult
+        clear_variable = temp_inf_cost
+        clear_variable = temp_alloy_mult_1
+        clear_variable = temp_alloy_mult_2
+        clear_variable = temp_alloy_mult
+        clear_variable = temp_alloy_cost
+        clear_variable = temp_inf_stock
+        clear_variable = temp_alloy_stock
+    }
+}
+
+# 2. 完成処理（179日後）：再度コストと星系の安全を確認し、星系基地を生成＆後払い消費
+country_event = {
+    id = auto_expand.2
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = {
+        remove_country_flag = auto_expand_working
+
+        if = {
+            limit = {
+                has_edict = auto_expand_outpost_edict
+                exists = event_target:auto_expand_target_system
+                event_target:auto_expand_target_system = {
+                    NOT = { exists = space_owner }
+                    is_surveyed = { who = root status = yes }
+                    any_neighbor_system = {
+                        exists = space_owner
+                        space_owner = { is_same_value = root }
+                    }
+                    NOT = {
+                        any_fleet_in_system = {
+                            exists = owner
+                            owner = { is_hostile = root }
+                        }
+                    }
+                    NOT = {
+                        any_neighbor_system = {
+                            exists = space_owner
+                            space_owner = {
+                                is_country_type = fallen_empire
+                                has_ethic = ethic_fanatic_xenophobe
+                            }
+                        }
+                    }
+                }
+            }
+
+            # --- 完成時点の最新コストを再計算 ---
+            export_modifier_to_variable = {
+                modifier = country_starbase_influence_cost_mult
+                variable = temp_inf_mult
+            }
+            change_variable = { which = temp_inf_mult value = 1 }
+            if = {
+                limit = { check_variable = { which = temp_inf_mult value < 0.1 } }
+                set_variable = { which = temp_inf_mult value = 0.1 }
+            }
+            set_variable = { which = temp_inf_cost value = 75 }
+            multiply_variable = { which = temp_inf_cost value = temp_inf_mult }
+            round_variable = temp_inf_cost
+
+            export_modifier_to_variable = {
+                modifier = starbase_outpost_cost_mult
+                variable = temp_alloy_mult_1
+            }
+            export_modifier_to_variable = {
+                modifier = starbases_cost_mult
+                variable = temp_alloy_mult_2
+            }
+            set_variable = { which = temp_alloy_mult value = 1 }
+            change_variable = { which = temp_alloy_mult value = temp_alloy_mult_1 }
+            change_variable = { which = temp_alloy_mult value = temp_alloy_mult_2 }
+            if = {
+                limit = { check_variable = { which = temp_alloy_mult value < 0.1 } }
+                set_variable = { which = temp_alloy_mult value = 0.1 }
+            }
+            set_variable = { which = temp_alloy_cost value = 100 }
+            multiply_variable = { which = temp_alloy_cost value = temp_alloy_mult }
+            round_variable = temp_alloy_cost
+
+            export_resource_stockpile_to_variable = {
+                resource = influence
+                variable = temp_inf_stock
+            }
+            export_resource_stockpile_to_variable = {
+                resource = alloys
+                variable = temp_alloy_stock
+            }
+
+            # --- 資源が足りていれば完成＆後払い消費 ---
+            if = {
+                limit = {
+                    check_variable = { which = temp_inf_stock value >= temp_inf_cost }
+                    check_variable = { which = temp_alloy_stock value >= temp_alloy_cost }
+                }
+
+                event_target:auto_expand_target_system = {
+                    create_starbase = {
+                        size = starbase_outpost
+                        owner = root
+                    }
+                }
+                add_resource = {
+                    influence = -1
+                    mult = temp_inf_cost
+                }
+                add_resource = {
+                    alloys = -1
+                    mult = temp_alloy_cost
+                }
+            }
+
+            clear_variable = temp_inf_mult
+            clear_variable = temp_inf_cost
+            clear_variable = temp_alloy_mult_1
+            clear_variable = temp_alloy_mult_2
+            clear_variable = temp_alloy_mult
+            clear_variable = temp_alloy_cost
+            clear_variable = temp_inf_stock
+            clear_variable = temp_alloy_stock
+        }
+    }
+}

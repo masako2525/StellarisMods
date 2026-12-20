@@ -1,0 +1,9 @@
+version="1.0"
+tags={
+	"Utilities"
+	"Gameplay"
+}
+name="auto_expand_outpost"
+picture="thumbnail.png"
+supported_version="v4.6.2"
+remote_file_id="3854366457"

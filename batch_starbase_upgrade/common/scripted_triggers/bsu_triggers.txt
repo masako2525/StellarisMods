@@ -1,0 +1,49 @@
+# 対象となる前哨基地星系か（solar_system スコープ、root = 実行帝国）
+bsu_is_valid_outpost_system = {
+    exists = starbase
+    NOT = { has_star_flag = bsu_upgrading }
+    starbase = {
+        exists = owner
+        owner = { is_same_value = root }
+        exists = controller
+        controller = { is_same_value = root }
+        has_starbase_size = starbase_outpost
+    }
+}
+
+# 1. エンクレーブがある星系
+bsu_is_enclave_system = {
+    any_fleet_in_system = {
+        exists = owner
+        owner = { is_country_type = enclave }
+    }
+}
+
+# 2. ブラックホール星系
+bsu_is_black_hole_system = {
+    is_star_class = sc_black_hole
+}
+
+# 3. 星雲星系
+bsu_is_nebula_system = {
+    is_inside_nebula = yes
+}
+
+# 4. 植民地がある星系
+bsu_is_colony_system = {
+    any_system_planet = {
+        is_colony = yes
+    }
+}
+
+# 5. 国境に接していない自国奥地
+bsu_is_interior_system = {
+    NOT = {
+        any_neighbor_system = {
+            exists = owner
+            owner = {
+                NOT = { is_same_value = root }
+            }
+        }
+    }
+}

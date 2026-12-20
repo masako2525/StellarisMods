@@ -1,0 +1,20 @@
+auto_expand_outpost_edict = {
+    length = -1
+    icon = "GFX_edict_type_policy"
+
+    resources = {
+        category = edicts
+        cost = { }
+        upkeep = {
+            energy = 1
+        }
+    }
+
+    potential = {
+        is_ai = no
+    }
+
+    ai_weight = {
+        weight = 0
+    }
+}

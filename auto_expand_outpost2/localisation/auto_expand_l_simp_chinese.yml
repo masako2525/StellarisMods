@@ -1,0 +1,3 @@
+﻿l_simp_chinese:
+ edict_auto_expand_outpost_edict:0 "隐形恒星基地工程船"
+ edict_auto_expand_outpost_edict_desc:0 "运行一艘隐形工程船，当资源充足时，大约每6个月在相邻的已调查无主星系自动建造一座恒星基地。影响力和合金消耗与正常建造相同，并在完工时扣除；若资源不足则取消建造。"
