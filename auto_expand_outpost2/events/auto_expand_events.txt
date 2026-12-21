@@ -27,25 +27,41 @@ country_event = {
         multiply_variable = { which = temp_inf_cost value = temp_inf_mult }
         round_variable = temp_inf_cost
 
-        # --- 合金コスト算出（基礎100 × (1 + 補正)） ---
+        # --- 前哨地コスト補正の算出（1 + 補正） ---
         export_modifier_to_variable = {
             modifier = starbase_outpost_cost_mult
-            variable = temp_alloy_mult_1
+            variable = temp_cost_mult_1
         }
         export_modifier_to_variable = {
             modifier = starbases_cost_mult
-            variable = temp_alloy_mult_2
+            variable = temp_cost_mult_2
         }
-        set_variable = { which = temp_alloy_mult value = 1 }
-        change_variable = { which = temp_alloy_mult value = temp_alloy_mult_1 }
-        change_variable = { which = temp_alloy_mult value = temp_alloy_mult_2 }
+        set_variable = { which = temp_cost_mult value = 1 }
+        change_variable = { which = temp_cost_mult value = temp_cost_mult_1 }
+        change_variable = { which = temp_cost_mult value = temp_cost_mult_2 }
         if = {
-            limit = { check_variable = { which = temp_alloy_mult value < 0.1 } }
-            set_variable = { which = temp_alloy_mult value = 0.1 }
+            limit = { check_variable = { which = temp_cost_mult value < 0.1 } }
+            set_variable = { which = temp_cost_mult value = 0.1 }
         }
-        set_variable = { which = temp_alloy_cost value = 100 }
-        multiply_variable = { which = temp_alloy_cost value = temp_alloy_mult }
-        round_variable = temp_alloy_cost
+
+        # --- 生物艦かどうかで合金・食料コストを分岐（通常：合金100 / 生物：合金50＋食料175） ---
+        if = {
+            limit = { country_uses_bio_ships = yes }
+            set_variable = { which = temp_alloy_cost value = 50 }
+            multiply_variable = { which = temp_alloy_cost value = temp_cost_mult }
+            round_variable = temp_alloy_cost
+
+            set_variable = { which = temp_food_cost value = 175 }
+            multiply_variable = { which = temp_food_cost value = temp_cost_mult }
+            round_variable = temp_food_cost
+        }
+        else = {
+            set_variable = { which = temp_alloy_cost value = 100 }
+            multiply_variable = { which = temp_alloy_cost value = temp_cost_mult }
+            round_variable = temp_alloy_cost
+
+            set_variable = { which = temp_food_cost value = 0 }
+        }
 
         # --- 現在の資源在庫を取得 ---
         export_resource_stockpile_to_variable = {
@@ -56,12 +72,17 @@ country_event = {
             resource = alloys
             variable = temp_alloy_stock
         }
+        export_resource_stockpile_to_variable = {
+            resource = food
+            variable = temp_food_stock
+        }
 
         # --- 資源が足りていれば対象星系を1つ確保して179日後に完成予約 ---
         if = {
             limit = {
                 check_variable = { which = temp_inf_stock value >= temp_inf_cost }
                 check_variable = { which = temp_alloy_stock value >= temp_alloy_cost }
+                check_variable = { which = temp_food_stock value >= temp_food_cost }
             }
 
             random_system = {
@@ -106,12 +127,14 @@ country_event = {
         # 一時変数の後片付け
         clear_variable = temp_inf_mult
         clear_variable = temp_inf_cost
-        clear_variable = temp_alloy_mult_1
-        clear_variable = temp_alloy_mult_2
-        clear_variable = temp_alloy_mult
+        clear_variable = temp_cost_mult_1
+        clear_variable = temp_cost_mult_2
+        clear_variable = temp_cost_mult
         clear_variable = temp_alloy_cost
+        clear_variable = temp_food_cost
         clear_variable = temp_inf_stock
         clear_variable = temp_alloy_stock
+        clear_variable = temp_food_stock
     }
 }
 
@@ -169,22 +192,37 @@ country_event = {
 
             export_modifier_to_variable = {
                 modifier = starbase_outpost_cost_mult
-                variable = temp_alloy_mult_1
+                variable = temp_cost_mult_1
             }
             export_modifier_to_variable = {
                 modifier = starbases_cost_mult
-                variable = temp_alloy_mult_2
+                variable = temp_cost_mult_2
             }
-            set_variable = { which = temp_alloy_mult value = 1 }
-            change_variable = { which = temp_alloy_mult value = temp_alloy_mult_1 }
-            change_variable = { which = temp_alloy_mult value = temp_alloy_mult_2 }
+            set_variable = { which = temp_cost_mult value = 1 }
+            change_variable = { which = temp_cost_mult value = temp_cost_mult_1 }
+            change_variable = { which = temp_cost_mult value = temp_cost_mult_2 }
             if = {
-                limit = { check_variable = { which = temp_alloy_mult value < 0.1 } }
-                set_variable = { which = temp_alloy_mult value = 0.1 }
+                limit = { check_variable = { which = temp_cost_mult value < 0.1 } }
+                set_variable = { which = temp_cost_mult value = 0.1 }
             }
-            set_variable = { which = temp_alloy_cost value = 100 }
-            multiply_variable = { which = temp_alloy_cost value = temp_alloy_mult }
-            round_variable = temp_alloy_cost
+
+            if = {
+                limit = { country_uses_bio_ships = yes }
+                set_variable = { which = temp_alloy_cost value = 50 }
+                multiply_variable = { which = temp_alloy_cost value = temp_cost_mult }
+                round_variable = temp_alloy_cost
+
+                set_variable = { which = temp_food_cost value = 175 }
+                multiply_variable = { which = temp_food_cost value = temp_cost_mult }
+                round_variable = temp_food_cost
+            }
+            else = {
+                set_variable = { which = temp_alloy_cost value = 100 }
+                multiply_variable = { which = temp_alloy_cost value = temp_cost_mult }
+                round_variable = temp_alloy_cost
+
+                set_variable = { which = temp_food_cost value = 0 }
+            }
 
             export_resource_stockpile_to_variable = {
                 resource = influence
@@ -194,12 +232,17 @@ country_event = {
                 resource = alloys
                 variable = temp_alloy_stock
             }
+            export_resource_stockpile_to_variable = {
+                resource = food
+                variable = temp_food_stock
+            }
 
             # --- 資源が足りていれば完成＆後払い消費 ---
             if = {
                 limit = {
                     check_variable = { which = temp_inf_stock value >= temp_inf_cost }
                     check_variable = { which = temp_alloy_stock value >= temp_alloy_cost }
+                    check_variable = { which = temp_food_stock value >= temp_food_cost }
                 }
 
                 event_target:auto_expand_target_system = {
@@ -208,24 +251,39 @@ country_event = {
                         owner = root
                     }
                 }
-                add_resource = {
-                    influence = -1
-                    mult = temp_inf_cost
+                if = {
+                    limit = { check_variable = { which = temp_inf_cost value > 0 } }
+                    add_resource = {
+                        influence = -1
+                        mult = temp_inf_cost
+                    }
                 }
-                add_resource = {
-                    alloys = -1
-                    mult = temp_alloy_cost
+                if = {
+                    limit = { check_variable = { which = temp_alloy_cost value > 0 } }
+                    add_resource = {
+                        alloys = -1
+                        mult = temp_alloy_cost
+                    }
+                }
+                if = {
+                    limit = { check_variable = { which = temp_food_cost value > 0 } }
+                    add_resource = {
+                        food = -1
+                        mult = temp_food_cost
+                    }
                 }
             }
 
             clear_variable = temp_inf_mult
             clear_variable = temp_inf_cost
-            clear_variable = temp_alloy_mult_1
-            clear_variable = temp_alloy_mult_2
-            clear_variable = temp_alloy_mult
+            clear_variable = temp_cost_mult_1
+            clear_variable = temp_cost_mult_2
+            clear_variable = temp_cost_mult
             clear_variable = temp_alloy_cost
+            clear_variable = temp_food_cost
             clear_variable = temp_inf_stock
             clear_variable = temp_alloy_stock
+            clear_variable = temp_food_stock
         }
     }
 }
